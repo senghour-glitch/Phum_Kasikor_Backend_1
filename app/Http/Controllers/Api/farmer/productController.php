@@ -100,7 +100,7 @@ class ProductController extends Controller
             'harvest_date' => ['nullable', 'date'],
             'farming_method' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
-            'approval_status' => ['sometimes', 'string', 'in:pending,approved,rejected'],
+            'approval_status' => ['prohibited'],
         ]);
 
         $product->update($data);

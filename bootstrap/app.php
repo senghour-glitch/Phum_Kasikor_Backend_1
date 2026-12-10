@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -29,4 +30,28 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (QueryException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            $sqlState = $exception->errorInfo[0] ?? null;
+            if (
+                ! is_string($sqlState) ||
+                (
+                    ! str_starts_with($sqlState, '08') &&
+                    ! str_starts_with($sqlState, '28') &&
+                    $sqlState !== '53300'
+                )
+            ) {
+                return null;
+            }
+
+            return response()->json([
+                'success' => false,
+                'code' => 'database_unavailable',
+                'message' => 'The server cannot connect to its database. Please try again shortly.',
+            ], 503);
+        });
     })->create();

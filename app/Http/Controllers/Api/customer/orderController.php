@@ -163,9 +163,9 @@ class OrderController extends Controller
 
                 'delivery_address' => $validated['delivery_address'],
 
-                'delivery_latitude' => $validated['delivery_latitude'] ?? null,
+                'latitude' => $validated['delivery_latitude'] ?? null,
 
-                'delivery_longitude' => $validated['delivery_longitude'] ?? null,
+                'longitude' => $validated['delivery_longitude'] ?? null,
 
                 'delivery_method' => $validated['delivery_method'],
 
